@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Real Money Exchange</title>
+
+<style>
+  body {
+  font-family: "Segoe UI", Arial, sans-serif;
+  margin: 0;
+  padding: 40px 15px;
+
+  /* Background image */
+  background: 
+    linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)),
+    url("23.jpg") no-repeat center center fixed;
+
+  background-size: cover;
+}
+
+
+  .popup-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  z-index: 999;
+}
+
+.popup-box {
+  background: #fff;
+  max-width: 320px;
+  margin: 120px auto;
+  padding: 20px;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.popup-box h3 {
+  margin-top: 0;
+}
+
+.popup-box button {
+  margin-top: 15px;
+  padding: 8px 15px;
+  background: #2563eb;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+  .contact-box {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 12px;
+  margin-top: 20px;
+  font-size: 13px;
+  color: #334155;
+}
+
+.contact-box p {
+  margin: 6px 0;
+}
+
+.contact-box a {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.contact-box a:hover {
+  text-decoration: underline;
+}
+
+
+  .container {
+    max-width: 450px;
+    margin: auto;
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    padding: 25px;
+  }
+
+  h2 {
+    text-align: center;
+    margin-bottom: 5px;
+    color: #1e293b;
+  }
+
+  .subtitle {
+    text-align: center;
+    font-size: 14px;
+    color: #64748b;
+    margin-bottom: 25px;
+  }
+
+  label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+    margin-top: 15px;
+    display: block;
+  }
+
+  input, select {
+    width: 90%;
+    padding: 12px;
+    margin-top: 6px;
+    font-size: 15px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e1;
+  }
+
+  .swap-btn {
+    text-align: center;
+    margin: 12px 0;
+  }
+
+  .swap-btn button {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 42px;
+    height: 42px;
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .result {
+    margin-top: 25px;
+    border-top: 1px solid #e5e7eb;
+    padding-top: 15px;
+  }
+
+  .row {
+    display: flex;
+    justify-content: space-between;
+    margin: 8px 0;
+    font-size: 14px;
+  }
+
+  .final-box {
+    background: #eff6ff;
+    border-radius: 10px;
+    padding: 15px;
+    margin-top: 15px;
+  }
+
+  .final-amount {
+    font-size: 22px;
+    font-weight: bold;
+    color: #1d4ed8;
+  }
+
+  footer {
+    text-align: center;
+    font-size: 12px;
+    color: #94a3b8;
+    margin-top: 15px;
+  }
+</style>
+</head>
+
+<body>
+<div class="container">
+  <h2>💱 Real Money Exchange</h2>
+  <div class="subtitle">Real-time currency conversion</div>
+
+  <label>Amount</label>
+<input
+  type="number"
+  id="amount"
+  placeholder="Enter amount"
+  step="1"
+  oninput="convert()"
+/>
+<small id="minWarning" style="color:#dc2626; display:none; margin-top:6px;">
+  Minimum amount required.
+</small>
+
+
+
+  <label>From Currency</label>
+  <select id="from" onchange="syncToCurrency(); updatePlaceholder(); convert();">
+    <option value="PHP">PHP – Philippine Peso</option>
+    <option value="VND">VND – Vietnamese Dong</option>
+  </select>
+
+  <div class="swap-btn">
+    <button onclick="swapCurrencies()">🔁</button>
+  </div>
+
+  <label>To Currency</label>
+<select id="to" onchange="convert()">
+  <option value="VND">VND – Vietnamese Dong</option>
+  <option value="PHP">PHP – Philippine Peso</option>
+</select>
+
+
+  <div class="result">
+    <div class="row">
+      <span>Exchange Rate</span>
+      <strong id="rate">-</strong>
+    </div>
+
+    <div class="row">
+      <span>Converted Amount</span>
+      <strong id="converted">0.00</strong>
+    </div>
+
+    <div class="row">
+      <span>Transaction Fee</span>
+      <strong id="fee">0.00</strong>
+    </div>
+
+    <div class="final-box">
+      <p>Final Amount to Receive</p>
+      <div class="final-amount" id="final">0.00</div>
+	  <button onclick="openPopup()">Proceed to Payment</button>
+    </div>
+  </div>
+
+	<div class="contact-box">
+  <p>📸 <strong>Send the screenshots in this number.</strong></p>
+  <p>💬 <b>Zalo</b>	: 0927687352</p>
+  <p>💬 
+    <a href="https://www.facebook.com/Ninongggggg" target="_blank">
+      Message me on Facebook
+    </a>
+  </p>
+</div>
+
+
+  <footer>Rates powered by Justin</footer>
+</div>
+
+<script>
+let ratesData = {};
+
+const symbols = {
+  PHP: "₱",
+  USD: "$",
+  VND: "₫",
+  AED: "د.إ",
+  SAR: "﷼"
+};
+
+
+
+function openPopup() {
+  document.getElementById("popup").style.display = "block";
+}
+
+function closePopup() {
+  document.getElementById("popup").style.display = "none";
+}
+
+function sendToMessenger() {
+  const name = document.getElementById("userName").value;
+  const reference = document.getElementById("reference").value;
+  const file = document.getElementById("screenshot").files.length;
+
+  if (!name || !reference || !file) {
+    alert("Please complete all fields and upload screenshot.");
+    return;
+  }
+
+  const message =
+    `Hello! I sent a payment.\n\n` +
+    `Name: ${name}\n` +
+    `Reference: ${reference}\n\n` +
+    `📸 Screenshot attached`;
+
+  const encoded = encodeURIComponent(message);
+
+  // Replace with YOUR Facebook username or page ID
+  const fbLink = `https://m.me/Ninongggggg?text=${encoded}`;
+
+  window.open(fbLink, "_blank");
+}
+
+function swapCurrencies() {
+  const from = document.getElementById("from");
+  const to = document.getElementById("to");
+
+  // swap values
+  [from.value, to.value] = [to.value, from.value];
+
+  // force correct pair
+  syncToCurrency();
+  updatePlaceholder();
+  convert();
+}
+
+function getMinimumAmount(from, to) {
+  // VND ↔ PHP rules
+  if (
+    (from === "VND" && to === "PHP") ||
+    (from === "PHP" && to === "VND")
+  ) {
+    return from === "VND" ? 50000 : 100;
+  }
+  return 0; // no minimum for other pairs
+}
+
+
+const formatter = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2
+});
+
+fetch(`https://data.fixer.io/api/latest?access_key=b70139f65499f8e484d404845d4b51d3`)
+  .then(res => res.json())
+  .then(data => {
+    ratesData = data.rates;
+    ratesData["EUR"] = 1;
+  });
+
+function getFeeRate(vndAmount) {
+  if (vndAmount < 50000) return null;
+  if (vndAmount <= 500000) return 0.10;
+  if (vndAmount <= 1500000) return 0.08;
+  return 0.07; // ✅ anything above 1.5M uses 7%
+}
+
+function convert() {
+  const amountInput = document.getElementById("amount");
+  const amount = Number(amountInput.value);
+  const from = document.getElementById("from").value;
+  const to = document.getElementById("to").value;
+  const warning = document.getElementById("minWarning");
+
+  if (amount <= 0 || !ratesData[from] || !ratesData[to]) {
+    warning.style.display = "none";
+    return;
+  }
+
+  const minAmount = getMinimumAmount(from, to);
+
+  // 🔴 Minimum validation
+  if (amount < minAmount) {
+    warning.style.display = "block";
+    warning.innerText =
+      from === "VND"
+        ? "⚠ Minimum amount is ₫50,000 VND"
+        : "⚠ Minimum amount is ₱100 PHP";
+
+    document.getElementById("converted").innerText = "—";
+    document.getElementById("fee").innerText = "—";
+    document.getElementById("final").innerText = "—";
+    return;
+  } else {
+    warning.style.display = "none";
+  }
+
+  // Conversion
+  const rate = ratesData[to] / ratesData[from];
+  const converted = amount * rate;
+
+  // Fee based on VND value
+  let vndBase =
+    from === "VND"
+      ? amount
+      : from === "PHP" && to === "VND"
+      ? converted
+      : amount;
+
+  const feeRate = getFeeRate(vndBase);
+  if (!feeRate) return;
+
+  const fee = converted * feeRate;
+  const finalAmount = converted - fee;
+
+  document.getElementById("rate").innerText = rate.toFixed(6);
+  document.getElementById("converted").innerText =
+    symbols[to] + " " + formatter.format(converted);
+  document.getElementById("fee").innerText =
+    `(${feeRate * 100}%) ` + symbols[to] + " " + formatter.format(fee);
+  document.getElementById("final").innerText =
+    symbols[to] + " " + formatter.format(finalAmount);
+}
+
+
+function updatePlaceholder() {
+  const from = document.getElementById("from").value;
+  const amountInput = document.getElementById("amount");
+
+  if (from === "VND") amountInput.placeholder = "Minimum ₫50,000";
+  else if (from === "PHP") amountInput.placeholder = "Minimum ₱100";
+  else amountInput.placeholder = "Enter amount";
+}
+
+function syncToCurrency() {
+  const from = document.getElementById("from");
+  const to = document.getElementById("to");
+
+  if (from.value === "VND") to.value = "PHP";
+  else if (from.value === "PHP") to.value = "VND";
+}
+
+function syncFromCurrency() {
+  const from = document.getElementById("from");
+  const to = document.getElementById("to");
+
+  if (to.value === "VND") from.value = "PHP";
+  else if (to.value === "PHP") from.value = "VND";
+  convert();
+}
+
+</script>
+
+<div id="popup" class="popup-overlay">
+  <div class="popup-box">
+    <h3>📸 Send Payment Screenshot</h3>
+
+<input type="text" id="userName" placeholder="Your Name" required>
+<br><br>
+
+<input type="text" id="reference" placeholder="Reference Number" required>
+<br><br>
+
+<input type="file" id="screenshot" accept="image/*" required>
+<br><br>
+
+<button onclick="sendToMessenger()">Send to Messenger</button>
+
+<p style="font-size:12px;color:#64748b;">
+⚠ Please attach the screenshot manually when Messenger opens
+</p>
+
+
+    <button onclick="closePopup()">Close</button>
+  </div>
+</div>
+</body>
+</html>
